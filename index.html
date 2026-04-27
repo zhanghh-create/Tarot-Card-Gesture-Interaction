@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Gesture Tarot V3.0 - Complete 78-Card Deck & Starry Sky Shuffle Edition</title>
+    <link rel="stylesheet" href="./CSS/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div id="canvas-container"></div>
+    <div id="cursor"></div>
+    <div id="loading">Consulting the Cards ...</div>
+
+    <div id="ui-layer">
+        <div class="top-bar">
+            <div id="controls">
+                <button id="btn-mouse" class="active">Mouse</button>
+                <button id="btn-gesture">Gesture</button>
+                <span style="display:inline-block;width:16px;"></span>
+                <button id="btn-dark" class="active">Dark</button>
+                <button id="btn-sacred">Sacred</button>
+            </div>
+            <div class="status-box">
+                <span class="status-label">Remaining Cards:</span>
+                <span id="deck-count" class="status-value">0</span>
+                <span style="color: #666; font-size: 12px;"> / 78</span>
+            </div>
+        </div>
+
+        <div id="history-panel" class="panel">
+            <h3>Gacha History</h3>
+            <div id="history-list"></div>
+        </div>
+
+        <div id="info-panel" class="panel">
+            <div id="info-title">Card Name</div>
+            <div id="info-desc">Card Meaning...</div>
+            <div id="info-desc-en"></div>
+        </div>
+    </div>
+
+    <video id="video-element" autoplay playsinline></video>
+
+    <script src="./JS/script.js"></script>
+</body>
+
+</html>
