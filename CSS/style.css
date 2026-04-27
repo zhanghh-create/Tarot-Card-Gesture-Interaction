@@ -1,0 +1,84 @@
+/* ================= 基础重置 & 魔法氛围 ================= */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body { margin: 0; overflow: hidden; background-color: #04040a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: white; height: 100vh;}
+
+#canvas-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+
+/* UI 界面层 */
+#ui-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+.panel { background: rgba(8, 8, 16, 0.75); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); padding: 15px; border-radius: 10px; pointer-events: auto; box-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+
+.top-bar { display: flex; justify-content: space-between; align-items: center; padding: 20px; pointer-events: none;}
+#controls { pointer-events: auto; }
+
+button { background: transparent; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.18); padding: 7px 18px; border-radius: 20px; cursor: pointer; font-weight: 500; font-size: 12px; transition: all 0.25s; text-transform: uppercase; letter-spacing: 1.5px; }
+button:hover { color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.07); }
+button.active { background: rgba(255,255,255,0.13); color: #fff; border-color: rgba(255,255,255,0.65); box-shadow: 0 0 14px rgba(255,255,255,0.1); }
+
+/* 剩余卡牌数样式 */
+.status-box { border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.35); padding: 8px 16px; border-radius: 20px; }
+.status-label { font-size: 12px; color: rgba(255,255,255,0.4); margin-right: 6px; text-transform: uppercase; letter-spacing: 1px; }
+.status-value { font-size: 16px; color: #fff; font-weight: 600; }
+
+/* 历史面板样式 */
+#history-panel { position: absolute; right: 20px; top: 80px; width: 260px; max-height: 50vh; overflow-y: auto; }
+#history-panel h3 { margin-top: 0; color: rgba(255,255,255,0.7); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; font-weight: 500; }
+#history-list { font-family: 'Times New Roman', serif; }
+.history-item { font-size: 14px; margin-bottom: 8px; border-left: 2px solid rgba(255,255,255,0.25); padding-left: 10px; animation: fadeIn 0.5s ease-out; padding-top: 3px; padding-bottom: 3px; }
+.history-item.reversed { border-left-color: rgba(255,100,100,0.6); }
+.history-item span { color: rgba(255,255,255,0.3); font-size: 12px; display: block; margin-top: 2px; }
+
+/* 展示时的含义文本面板 */
+#info-panel { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 70%; max-width: 800px; text-align: center; opacity: 0; transition: opacity 0.5s; pointer-events: none; border-radius: 12px; }
+#info-title { font-size: 26px; color: #e8d5b0; margin-bottom: 8px; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; letter-spacing: 2px; }
+#info-desc { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.85); font-family: 'Times New Roman', serif; white-space: pre-wrap; margin-bottom: 6px; }
+#info-desc-en { font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.6); font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; font-style: italic; letter-spacing: 0.5px; margin-top: 4px; }
+
+/* 虚拟光标 (手势映射) */
+#cursor { position: absolute; width: 18px; height: 18px; border: 1.5px solid rgba(255,255,255,0.7); border-radius: 50%; pointer-events: none; z-index: 100; transform: translate(-50%, -50%); display: none; transition: width 0.15s, height 0.15s, background 0.15s, border-color 0.15s; }
+#cursor.pinching { width: 10px; height: 10px; background: rgba(255,255,255,0.4); border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+
+/* Swiping 方向：用半透明小箭头替代文字 */
+#cursor.swiping-left::after {
+    content: '‹';
+    position: absolute; left: -22px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.55); font-size: 20px; font-weight: 300; line-height: 1;
+}
+#cursor.swiping-right::after {
+    content: '›';
+    position: absolute; left: 22px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.55); font-size: 20px; font-weight: 300; line-height: 1;
+}
+
+/* 加载提示 */
+#loading {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    font-size: 17px; font-weight: 400; font-style: italic;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 5px;
+    display: none; z-index: 50;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.12);
+}
+#video-element { display: none; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* Sacred 主题：浅色背景下 UI 自动变深色 */
+body.sacred .panel { background: rgba(255,250,240,0.75); border-color: rgba(180,140,60,0.35); }
+body.sacred .status-box { background: rgba(255,250,240,0.6); border-color: rgba(180,140,60,0.3); }
+body.sacred .status-label { color: rgba(80,60,20,0.6); }
+body.sacred .status-value { color: #8b6914; }
+body.sacred #history-panel h3 { color: rgba(80,60,20,0.7); border-bottom-color: rgba(180,140,60,0.2); }
+body.sacred .history-item { border-left-color: rgba(180,140,60,0.5); color: #3a2a00; }
+body.sacred .history-item span { color: rgba(80,60,20,0.45); }
+body.sacred #info-title { text-shadow: 0 0 20px rgba(200,160,40,0.4); }
+body.sacred #info-desc { color: rgba(40,25,0,0.85); }
+body.sacred #info-desc-en { color: rgba(40,25,0,0.5); }
+body.sacred button { color: rgba(80,60,20,0.55); border-color: rgba(180,140,60,0.25); }
+body.sacred button:hover { color: rgba(80,60,20,0.9); border-color: rgba(180,140,60,0.5); background: rgba(200,160,40,0.08); }
+body.sacred button.active { background: rgba(200,160,40,0.15); color: #6b4f0a; border-color: rgba(180,140,60,0.7); }
+#history-panel::-webkit-scrollbar { width: 4px; }
+#history-panel::-webkit-scrollbar-track { background: transparent; }
+#history-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+#history-panel::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
